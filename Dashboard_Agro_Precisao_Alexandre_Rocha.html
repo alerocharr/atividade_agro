@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard executivo de agricultura de precisao com analise financeira, produtiva, tecnologica, comercial e de mercado." />
+  <title>Agro Precision Intelligence | Dashboard Executivo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f3;
+      --surface: #ffffff;
+      --surface-soft: #f8faf7;
+      --ink: #142018;
+      --muted: #617067;
+      --line: #dce5dc;
+      --green-950: #0c2d20;
+      --green-900: #123c2a;
+      --green-800: #185235;
+      --green-700: #1e6b43;
+      --green-600: #278452;
+      --green-500: #39a66c;
+      --green-200: #c8edd7;
+      --green-100: #e9f7ef;
+      --amber: #c47b16;
+      --amber-soft: #fff4df;
+      --red: #b83b3b;
+      --red-soft: #fff0ef;
+      --blue: #3174a8;
+      --blue-soft: #edf6fc;
+      --shadow: 0 10px 30px rgba(22, 62, 41, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 4%, rgba(57,166,108,.12), transparent 24%),
+        radial-gradient(circle at 92% 0%, rgba(49,116,168,.08), transparent 22%),
+        var(--bg);
+    }
+
+    button, select, input { font: inherit; }
+    button, select { cursor: pointer; }
+
+    .app-shell { min-height: 100vh; }
+
+    .hero {
+      color: #fff;
+      background:
+        linear-gradient(125deg, rgba(12,45,32,.98), rgba(24,82,53,.96)),
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,.14), transparent 30%);
+      padding: 26px 28px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      right: -100px;
+      top: -190px;
+      box-shadow: 0 0 0 55px rgba(255,255,255,.03), 0 0 0 110px rgba(255,255,255,.02);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1500px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 26px;
+      align-items: end;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      color: #d8f7e5;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: rgba(255,255,255,.05);
+    }
+    .hero h1 {
+      margin: 12px 0 7px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.02;
+      letter-spacing: -.035em;
+    }
+    .hero p {
+      margin: 0;
+      color: #c9ded0;
+      max-width: 850px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+      min-width: 270px;
+    }
+    .hero-stat {
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+    .hero-stat strong { display: block; font-size: 17px; }
+    .hero-stat span { display: block; margin-top: 3px; color: #bcd4c5; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px 28px 44px; }
+
+    .toolbar {
+      margin-top: -16px;
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1.25fr 2fr auto;
+      gap: 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: var(--green-800);
+      background: var(--green-100);
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .upload-copy { min-width: 0; }
+    .upload-copy strong { display: block; font-size: 13px; }
+    .upload-copy span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green-700);
+      font-size: 13px;
+      font-weight: 800;
+      transition: .18s ease;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(30,107,67,.18);
+    }
+    .file-label:hover { background: var(--green-800); transform: translateY(-1px); }
+    #csvFile { display: none; }
+
+    .toolbar-actions { display: flex; gap: 8px; }
+    .btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 750;
+      font-size: 13px;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn.primary { border-color: var(--green-700); background: var(--green-700); color: #fff; }
+    .btn.primary:hover { background: var(--green-800); }
+    .btn:disabled, .filter-group select:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-500); box-shadow: 0 0 0 4px var(--green-100); }
+    .status-dot.warn { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+    .status-dot.error { background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+
+    .section { margin-top: 22px; }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -.018em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .section-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--green-100);
+      color: var(--green-800);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(130px, 1fr));
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(22,62,41,.045);
+    }
+    .filter-group label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .065em;
+      font-weight: 800;
+      margin: 0 0 6px 2px;
+    }
+    .filter-group select {
+      width: 100%;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      font-size: 12px;
+    }
+    .filter-group select:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px var(--green-100); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 128px;
+      box-shadow: 0 6px 20px rgba(22,62,41,.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      right: -19px;
+      top: -20px;
+      background: var(--green-100);
+    }
+    .kpi-label {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      min-height: 26px;
+    }
+    .kpi-value {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      font-size: clamp(17px, 1.35vw, 23px);
+      line-height: 1.05;
+      font-weight: 850;
+      letter-spacing: -.025em;
+    }
+    .kpi-sub { position: relative; z-index: 1; margin-top: 8px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .kpi-sub.good { color: var(--green-700); font-weight: 750; }
+    .kpi-sub.bad { color: var(--red); font-weight: 750; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px 16px 12px;
+      box-shadow: 0 6px 20px rgba(22,62,41,.04);
+      min-height: 360px;
+    }
+    .chart-card.wide { grid-column: 1 / -1; min-height: 390px; }
+    .chart-title-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .chart-card h3 { margin: 0; font-size: 14px; }
+    .chart-card p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .chart-wrap { position: relative; height: 290px; }
+    .wide .chart-wrap { height: 315px; }
+    .chart-fallback { display: none; height: 100%; place-items: center; text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+
+    .analysis-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 14px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 20px rgba(22,62,41,.04);
+      overflow: hidden;
+    }
+    .panel-head { padding: 15px 16px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .panel-head h3 { margin: 0; font-size: 14px; }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+
+    .insights { padding: 14px; display: grid; gap: 10px; }
+    .insight {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+    .insight-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--green-100); color: var(--green-800); font-weight: 900; }
+    .insight.warn .insight-icon { background: var(--amber-soft); color: var(--amber); }
+    .insight.risk .insight-icon { background: var(--red-soft); color: var(--red); }
+    .insight.info .insight-icon { background: var(--blue-soft); color: var(--blue); }
+    .insight strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .insight span { display: block; color: var(--muted); font-size: 11px; line-height: 1.48; }
+
+    .table-wrap { overflow: auto; max-height: 480px; }
+    table { width: 100%; border-collapse: collapse; min-width: 890px; font-size: 11px; }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f5f8f5;
+      color: #526057;
+      text-transform: uppercase;
+      letter-spacing: .045em;
+      font-size: 9px;
+      text-align: left;
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 10px 9px; border-bottom: 1px solid #edf2ed; white-space: nowrap; }
+    tbody tr:hover { background: #fafcf9; }
+    .rank { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 850; background: var(--green-100); color: var(--green-800); }
+    .score { font-weight: 850; color: var(--green-800); }
+    .negative { color: var(--red); font-weight: 750; }
+    .positive { color: var(--green-700); font-weight: 750; }
+
+    .data-quality {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+    .quality-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: var(--surface-soft); }
+    .quality-item span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; font-weight: 800; }
+    .quality-item strong { display: block; margin-top: 6px; font-size: 16px; }
+
+    .footer {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0 28px 30px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(12,45,32,.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      padding: 22px;
+    }
+    .loading-overlay.show { display: grid; }
+    .loading-card {
+      min-width: min(420px, 92vw);
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 22px 70px rgba(0,0,0,.2);
+    }
+    .spinner { width: 44px; height: 44px; border: 4px solid var(--green-100); border-top-color: var(--green-700); border-radius: 50%; margin: 0 auto 13px; animation: spin .8s linear infinite; }
+    .loading-card strong { display: block; font-size: 14px; }
+    .loading-card span { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1280px) {
+      .filters { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-meta { max-width: 430px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .toolbar-actions { justify-content: stretch; }
+      .toolbar-actions .btn, .file-label { flex: 1; }
+      .charts-grid, .analysis-grid { grid-template-columns: 1fr; }
+      .chart-card.wide { grid-column: auto; }
+      .data-quality { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 680px) {
+      .hero { padding: 22px 17px 30px; }
+      .container { padding: 18px 14px 34px; }
+      .hero-meta { grid-template-columns: 1fr 1fr; min-width: 0; }
+      .filters { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-card:last-child { grid-column: 1 / -1; }
+      .chart-card { min-height: 330px; padding: 13px; }
+      .chart-wrap { height: 255px; }
+      .section-head { align-items: start; flex-direction: column; gap: 8px; }
+      .upload-box { align-items: flex-start; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar, .filters, .btn, .file-label { display: none !important; }
+      .hero { padding: 20px; }
+      .container { max-width: none; padding: 14px; }
+      .section { break-inside: avoid; }
+      .chart-card, .panel, .kpi-card { box-shadow: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow">AGRO PRECISION INTELLIGENCE</div>
+          <h1>Dashboard Executivo de Agricultura de Precisao</h1>
+          <p>Visao integrada de desempenho financeiro, produtividade, tecnologia, eficiencia operacional, conversao comercial e sinais de mercado para apoiar decisoes de expansao e investimento.</p>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-stat"><strong id="heroRecords">-</strong><span>registros analisados</span></div>
+          <div class="hero-stat"><strong id="heroPeriod">-</strong><span>periodo da base</span></div>
+          <div class="hero-stat"><strong id="heroStates">-</strong><span>estados</span></div>
+          <div class="hero-stat"><strong id="heroTechs">-</strong><span>tecnologias</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="toolbar">
+        <div class="upload-box">
+          <div class="upload-icon">CSV</div>
+          <div class="upload-copy">
+            <strong>Base de dados</strong>
+            <span id="fileName">Nenhum arquivo CSV selecionado</span>
+          </div>
+        </div>
+        <div class="status-line"><span class="status-dot warn" id="statusDot"></span><span id="statusText">Aguardando upload do arquivo CSV.</span></div>
+        <div class="toolbar-actions">
+          <label class="file-label" id="uploadLabel" for="csvFile">Carregar arquivo CSV</label>
+          <input id="csvFile" type="file" accept=".csv,text/csv" />
+          <button class="btn" id="resetBtn" type="button" disabled>Limpar filtros</button>
+          <button class="btn primary" id="printBtn" type="button" disabled>Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Filtros executivos</h2><p>Todos os indicadores, graficos, ranking e insights respondem ao mesmo recorte.</p></div>
+          <div class="section-badge" id="filteredBadge">Aguardando arquivo</div>
+        </div>
+        <div class="filters">
+          <div class="filter-group"><label for="fAno">Ano</label><select id="fAno" data-field="Ano"></select></div>
+          <div class="filter-group"><label for="fRegiao">Regiao</label><select id="fRegiao" data-field="Regiao"></select></div>
+          <div class="filter-group"><label for="fEstado">Estado</label><select id="fEstado" data-field="Estado"></select></div>
+          <div class="filter-group"><label for="fCultura">Cultura</label><select id="fCultura" data-field="Cultura"></select></div>
+          <div class="filter-group"><label for="fTecnologia">Tecnologia</label><select id="fTecnologia" data-field="Tecnologia"></select></div>
+          <div class="filter-group"><label for="fCategoria">Categoria comercial</label><select id="fCategoria" data-field="Categoria_Comercial"></select></div>
+          <div class="filter-group"><label for="fIndice">Indice de mercado</label><select id="fIndice" data-field="Indice_Mercado"></select></div>
+          <div class="filter-group"><label for="fCanal">Canal de venda</label><select id="fCanal" data-field="Canal_Venda"></select></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Painel inicial executivo</h2><p>KPIs consolidados do recorte selecionado.</p></div>
+          <div class="section-badge">9 indicadores-chave</div>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-label">Faturamento total</div><div class="kpi-value" id="kRevenue">-</div><div class="kpi-sub" id="kRevenueSub">-</div></article>
+          <article class="kpi-card"><div class="kpi-label">Lucro total</div><div class="kpi-value" id="kProfit">-</div><div class="kpi-sub" id="kProfitSub">-</div></article>
+          <article class="kpi-card"><div class="kpi-label">Margem media</div><div class="kpi-value" id="kMargin">-</div><div class="kpi-sub" id="kMarginSub">-</div></article>
+          <article class="kpi-card"><div class="kpi-label">Produtividade media</div><div class="kpi-value" id="kProductivity">-</div><div class="kpi-sub">toneladas por hectare</div></article>
+          <article class="kpi-card"><div class="kpi-label">Investimento tecnologia</div><div class="kpi-value" id="kInvestment">-</div><div class="kpi-sub" id="kInvestmentSub">-</div></article>
+          <article class="kpi-card"><div class="kpi-label">Desperdicio medio</div><div class="kpi-value" id="kWaste">-</div><div class="kpi-sub" id="kWasteSub">-</div></article>
+          <article class="kpi-card"><div class="kpi-label">Economia de insumos</div><div class="kpi-value" id="kSavings">-</div><div class="kpi-sub">media percentual</div></article>
+          <article class="kpi-card"><div class="kpi-label">Conversao media</div><div class="kpi-value" id="kConversion">-</div><div class="kpi-sub">oportunidades convertidas</div></article>
+          <article class="kpi-card"><div class="kpi-label">NPS medio</div><div class="kpi-value" id="kNps">-</div><div class="kpi-sub" id="kNpsSub">-</div></article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Storytelling analitico</h2><p>Seis visualizacoes conectando resultado, producao, tecnologia, marketing e mercado.</p></div>
+          <div class="section-badge">Atualizacao instantanea</div>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card wide">
+            <div class="chart-title-row"><div><h3>Evolucao financeira anual</h3><p>Faturamento e lucro total por ano. Ao selecionar apenas um ano, a comparacao e exibida em barras.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartYear"></canvas><div class="chart-fallback">Nao foi possivel carregar a biblioteca de graficos. Verifique a conexao com a internet para carregar o Chart.js via CDN.</div></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title-row"><div><h3>Desempenho financeiro por regiao</h3><p>Faturamento e lucro total comparados.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartRegion"></canvas><div class="chart-fallback">Chart.js indisponivel.</div></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title-row"><div><h3>Retorno por tecnologia</h3><p>Lucro gerado para cada R$ 1 investido em tecnologia.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartTech"></canvas><div class="chart-fallback">Chart.js indisponivel.</div></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title-row"><div><h3>Produtividade x desperdicio por cultura</h3><p>Equilibrio entre desempenho produtivo e eficiencia operacional.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartCulture"></canvas><div class="chart-fallback">Chart.js indisponivel.</div></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title-row"><div><h3>Mix comercial por faturamento</h3><p>Participacao das categorias comerciais no resultado.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartCategory"></canvas><div class="chart-fallback">Chart.js indisponivel.</div></div>
+          </article>
+          <article class="chart-card wide">
+            <div class="chart-title-row"><div><h3>Conversao por campanha de marketing</h3><p>Taxa media de conversao e lead score medio para orientar investimentos comerciais.</p></div></div>
+            <div class="chart-wrap"><canvas id="chartCampaign"></canvas><div class="chart-fallback">Chart.js indisponivel.</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Recomendacoes estrategicas</h2><p>Leitura gerencial gerada automaticamente a partir dos dados filtrados.</p></div>
+          <div class="section-badge">Decisao orientada por dados</div>
+        </div>
+        <div class="analysis-grid">
+          <article class="panel">
+            <div class="panel-head"><div><h3>Insights executivos</h3><p>Prioridades, oportunidades e alertas do recorte atual.</p></div></div>
+            <div class="insights" id="insights"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h3>Qualidade e risco da base</h3><p>Indicadores de confiabilidade e atencao gerencial.</p></div></div>
+            <div class="data-quality">
+              <div class="quality-item"><span>Registros</span><strong id="qRows">-</strong></div>
+              <div class="quality-item"><span>NPS ausente</span><strong id="qMissingNps">-</strong></div>
+              <div class="quality-item"><span>Operacoes com prejuizo</span><strong id="qLoss">-</strong></div>
+              <div class="quality-item"><span>Risco de praga medio</span><strong id="qRisk">-</strong></div>
+            </div>
+            <div class="insights" id="riskInsights" style="padding-top:0"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Ranking de potencial estrategico</h2><p>Combinacoes de cultura, tecnologia e regiao avaliadas por margem, produtividade, conversao, desperdicio e retorno sobre investimento tecnologico.</p></div>
+          <div class="section-badge">Top 15 combinacoes</div>
+        </div>
+        <article class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Cultura</th><th>Tecnologia</th><th>Regiao</th><th>Registros</th><th>Faturamento</th><th>Lucro</th><th>Margem</th><th>Produtividade</th><th>Desperdicio</th><th>Conversao</th><th>ROI Tec.</th><th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="rankingBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Atividade 2 — Fundamentos de IA, Data Science, Big Data e Inovacao para Negocios. Dashboard local em arquivo unico HTML, com carregamento de CSV, filtros interativos, KPIs, visualizacoes, ranking e insights executivos. Os calculos sao realizados no navegador; nenhum dado e enviado para servidor.
+    </footer>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card"><div class="spinner"></div><strong id="loadingTitle">Processando base...</strong><span id="loadingMessage">Convertendo campos e preparando os indicadores.</span></div>
+  </div>
+
+  <!-- O dashboard inicia sem dados. A base e carregada somente pelo upload do usuario. -->
+
+  <script>
+    'use strict';
+
+    // ================================================================
+    // CONFIGURACAO E ESTADO
+    // ================================================================
+    const FILTER_IDS = ['fAno','fRegiao','fEstado','fCultura','fTecnologia','fCategoria','fIndice','fCanal'];
+    const NUMERIC_FIELDS = [
+      'Ano','Mes','Hectares_Monitorados','Produtividade_Ton_Ha','Volume_Producao_Ton',
+      'Custo_Operacional_Ha','Investimento_Tecnologia','Faturamento','Lucro','Margem_Lucro_Pct',
+      'Desperdicio_Pct','Economia_Insumos_Pct','Eficiencia_Irrigacao_Pct','Uso_Drones_Horas',
+      'Sensores_Ativos','Alertas_Climaticos','Risco_Praga_Indice','Satisfacao_Cliente_NPS',
+      'Market_Share_Pct','Ciclo_Venda_Dias','Lead_Score','Conversao_Pct'
+    ];
+    const REQUIRED_FIELDS = ['Ano','Estado','Regiao','Cultura','Tecnologia','Categoria_Comercial','Indice_Mercado','Faturamento','Lucro','Margem_Lucro_Pct','Produtividade_Ton_Ha','Investimento_Tecnologia','Desperdicio_Pct','Conversao_Pct'];
+
+    let allData = [];
+    let filteredData = [];
+    let charts = {};
+    let sourceName = null;
+
+    const pt = new Intl.NumberFormat('pt-BR');
+    const moneyCompact = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL', notation:'compact', maximumFractionDigits:1 });
+    const moneyFull = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 });
+    const oneDec = new Intl.NumberFormat('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 });
+    const twoDec = new Intl.NumberFormat('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+    // ================================================================
+    // LEITURA E TRATAMENTO DO CSV
+    // ================================================================
+
+    // Parser CSV nativo com suporte a campos entre aspas e quebras de linha.
+    // Isso mantem o upload funcional sem depender de biblioteca externa para leitura.
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      text = text.replace(/^\uFEFF/, '');
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else field += c;
+        } else {
+          if (c === '"') inQuotes = true;
+          else if (c === ',') { row.push(field); field = ''; }
+          else if (c === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+          else field += c;
+        }
+      }
+      if (field.length || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+      if (!rows.length) return [];
+
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).filter(r => r.some(v => String(v).trim() !== '')).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = r[idx] ?? '');
+        return obj;
+      });
+    }
+
+    function parseNumber(value) {
+      if (value === null || value === undefined || value === '') return NaN;
+      if (typeof value === 'number') return value;
+      let s = String(value).trim().replace(/R\$/g, '').replace(/%/g, '').replace(/\s/g, '');
+      if (!s) return NaN;
+      const direct = Number(s);
+      if (Number.isFinite(direct)) return direct;
+      const lastComma = s.lastIndexOf(',');
+      const lastDot = s.lastIndexOf('.');
+      if (lastComma > lastDot) s = s.replace(/\./g, '').replace(',', '.');
+      else s = s.replace(/,/g, '');
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function normalizeRows(rawRows) {
+      return rawRows.map(row => {
+        const out = { ...row };
+        NUMERIC_FIELDS.forEach(field => {
+          if (field in out) out[field] = parseNumber(out[field]);
+        });
+        if (out.Data_Registro) {
+          const d = new Date(out.Data_Registro + 'T00:00:00');
+          out.__date = Number.isNaN(d.getTime()) ? null : d;
+        }
+        return out;
+      });
+    }
+
+    function validateColumns(rows) {
+      if (!rows.length) throw new Error('O arquivo nao possui registros validos.');
+      const fields = Object.keys(rows[0]);
+      const missing = REQUIRED_FIELDS.filter(f => !fields.includes(f));
+      if (missing.length) throw new Error('Campos obrigatorios ausentes: ' + missing.join(', '));
+    }
+
+    // ================================================================
+    // FUNCOES DE CALCULO DOS KPIs
+    // ================================================================
+    function validValues(rows, field) { return rows.map(r => r[field]).filter(Number.isFinite); }
+    function sum(rows, field) { return validValues(rows, field).reduce((a,b) => a + b, 0); }
+    function avg(rows, field) {
+      const v = validValues(rows, field);
+      return v.length ? v.reduce((a,b) => a + b, 0) / v.length : NaN;
+    }
+    function pct(part, total) { return total ? (part / total) * 100 : 0; }
+
+    function groupBy(rows, keyFn) {
+      const map = new Map();
+      rows.forEach(r => {
+        const k = keyFn(r);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(r);
+      });
+      return map;
+    }
+
+    function aggregateBy(rows, field) {
+      return [...groupBy(rows, r => r[field] || 'Nao informado')].map(([label, items]) => ({
+        label,
+        count: items.length,
+        revenue: sum(items, 'Faturamento'),
+        profit: sum(items, 'Lucro'),
+        investment: sum(items, 'Investimento_Tecnologia'),
+        margin: avg(items, 'Margem_Lucro_Pct'),
+        productivity: avg(items, 'Produtividade_Ton_Ha'),
+        waste: avg(items, 'Desperdicio_Pct'),
+        savings: avg(items, 'Economia_Insumos_Pct'),
+        conversion: avg(items, 'Conversao_Pct'),
+        leadScore: avg(items, 'Lead_Score'),
+        nps: avg(items, 'Satisfacao_Cliente_NPS'),
+        risk: avg(items, 'Risco_Praga_Indice'),
+        marketShare: avg(items, 'Market_Share_Pct'),
+        roi: sum(items, 'Investimento_Tecnologia') ? sum(items, 'Lucro') / sum(items, 'Investimento_Tecnologia') : NaN
+      }));
+    }
+
+    // ================================================================
+    // FILTROS
+    // ================================================================
+    function uniqueSorted(values) {
+      return [...new Set(values.filter(v => v !== null && v !== undefined && String(v).trim() !== ''))]
+        .sort((a,b) => String(a).localeCompare(String(b), 'pt-BR', { numeric:true }));
+    }
+
+    function populateFilters() {
+      FILTER_IDS.forEach(id => {
+        const sel = document.getElementById(id);
+        const field = sel.dataset.field;
+        const current = sel.value || '__ALL__';
+        const vals = uniqueSorted(allData.map(r => r[field]));
+        sel.innerHTML = '<option value="__ALL__">Todos</option>' + vals.map(v => `<option value="${escapeHtml(String(v))}">${escapeHtml(String(v))}</option>`).join('');
+        if ([...sel.options].some(o => o.value === current)) sel.value = current;
+      });
+    }
+
+    function applyFilters() {
+      const active = FILTER_IDS.map(id => {
+        const el = document.getElementById(id);
+        return { field:el.dataset.field, value:el.value };
+      }).filter(f => f.value !== '__ALL__');
+
+      filteredData = allData.filter(row => active.every(f => String(row[f.field]) === f.value));
+      updateDashboard();
+    }
+
+    function resetFilters() {
+      if (!allData.length) return;
+      FILTER_IDS.forEach(id => document.getElementById(id).value = '__ALL__');
+      applyFilters();
+    }
+
+    // ================================================================
+    // ATUALIZACAO DO PAINEL
+    // ================================================================
+    function updateDashboard() {
+      const rows = filteredData;
+      document.getElementById('filteredBadge').textContent = `${pt.format(rows.length)} registros no recorte`;
+      updateHero(rows);
+      updateKPIs(rows);
+      updateCharts(rows);
+      updateInsights(rows);
+      updateQuality(rows);
+      updateRanking(rows);
+    }
+
+    function updateHero(rows) {
+      document.getElementById('heroRecords').textContent = pt.format(rows.length);
+      const years = validValues(rows, 'Ano');
+      document.getElementById('heroPeriod').textContent = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '-';
+      document.getElementById('heroStates').textContent = pt.format(uniqueSorted(rows.map(r => r.Estado)).length);
+      document.getElementById('heroTechs').textContent = pt.format(uniqueSorted(rows.map(r => r.Tecnologia)).length);
+    }
+
+    function updateKPIs(rows) {
+      // Calculos principais exigidos pela atividade.
+      const revenue = sum(rows, 'Faturamento');
+      const profit = sum(rows, 'Lucro');
+      const margin = avg(rows, 'Margem_Lucro_Pct');
+      const productivity = avg(rows, 'Produtividade_Ton_Ha');
+      const investment = sum(rows, 'Investimento_Tecnologia');
+      const waste = avg(rows, 'Desperdicio_Pct');
+      const savings = avg(rows, 'Economia_Insumos_Pct');
+      const conversion = avg(rows, 'Conversao_Pct');
+      const nps = avg(rows, 'Satisfacao_Cliente_NPS');
+      const lossCount = rows.filter(r => Number.isFinite(r.Lucro) && r.Lucro < 0).length;
+
+      setText('kRevenue', moneyCompact.format(revenue));
+      setText('kProfit', moneyCompact.format(profit));
+      setText('kMargin', fmtPct(margin));
+      setText('kProductivity', Number.isFinite(productivity) ? `${twoDec.format(productivity)} t/ha` : '-');
+      setText('kInvestment', moneyCompact.format(investment));
+      setText('kWaste', fmtPct(waste));
+      setText('kSavings', fmtPct(savings));
+      setText('kConversion', fmtPct(conversion));
+      setText('kNps', Number.isFinite(nps) ? oneDec.format(nps) : '-');
+
+      const profitRatio = revenue ? (profit / revenue) * 100 : 0;
+      setSub('kRevenueSub', `${pt.format(rows.length)} operacoes no recorte`, '');
+      setSub('kProfitSub', `${oneDec.format(profitRatio)}% do faturamento consolidado`, profit >= 0 ? 'good' : 'bad');
+      setSub('kMarginSub', `${pt.format(lossCount)} operacoes com prejuizo`, lossCount ? 'bad' : 'good');
+      setSub('kInvestmentSub', investment ? `Lucro/investimento: ${twoDec.format(profit/investment)}x` : 'Sem investimento informado', profit >= 0 ? 'good' : 'bad');
+      setSub('kWasteSub', waste <= 8 ? 'Faixa operacional controlada' : 'Oportunidade de reducao', waste <= 8 ? 'good' : 'bad');
+      setSub('kNpsSub', Number.isFinite(nps) ? (nps >= 50 ? 'Satisfacao em nivel forte' : nps >= 0 ? 'Satisfacao moderada' : 'Satisfacao critica') : 'Sem NPS valido', Number.isFinite(nps) && nps >= 50 ? 'good' : 'bad');
+    }
+
+    // ================================================================
+    // GRAFICOS (Chart.js via CDN)
+    // ================================================================
+    const COLORS = ['#1e6b43','#3174a8','#c47b16','#7a5aa6','#3e8f8a','#b75f47','#6b8f3d','#a34e75','#65778a','#ba8a2b'];
+
+    function chartReady() { return typeof window.Chart !== 'undefined'; }
+    function destroyChart(key) { if (charts[key]) { charts[key].destroy(); charts[key] = null; } }
+    function compactMillions(value) {
+      const abs = Math.abs(value);
+      if (abs >= 1e9) return `R$ ${(value/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})} bi`;
+      if (abs >= 1e6) return `R$ ${(value/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`;
+      if (abs >= 1e3) return `R$ ${(value/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil`;
+      return moneyFull.format(value);
+    }
+
+    function baseOptions(extra={}) {
+      return {
+        responsive:true,
+        maintainAspectRatio:false,
+        interaction:{ mode:'index', intersect:false },
+        animation:{ duration:420 },
+        plugins:{
+          legend:{ labels:{ boxWidth:10, boxHeight:10, usePointStyle:true, pointStyle:'circle', color:'#526057', font:{ size:10 } } },
+          tooltip:{ backgroundColor:'#0c2d20', padding:10, titleFont:{size:11}, bodyFont:{size:10}, cornerRadius:9 }
+        },
+        scales:{
+          x:{ grid:{display:false}, ticks:{ color:'#617067', font:{size:9}, maxRotation:35, minRotation:0 } },
+          y:{ grid:{color:'#edf2ed'}, ticks:{ color:'#617067', font:{size:9} } }
+        },
+        ...extra
+      };
+    }
+
+    function updateCharts(rows) {
+      if (!rows.length) {
+        Object.keys(charts).forEach(destroyChart);
+        const message = allData.length
+          ? 'Nenhum dado encontrado para a combinacao atual de filtros.'
+          : 'Carregue um arquivo CSV para gerar este grafico.';
+        document.querySelectorAll('.chart-fallback').forEach(el => {
+          el.textContent = message;
+          el.style.display = 'grid';
+        });
+        document.querySelectorAll('canvas').forEach(el => el.style.display='none');
+        return;
+      }
+      if (!chartReady()) {
+        document.querySelectorAll('.chart-fallback').forEach(el => {
+          el.textContent = 'Nao foi possivel carregar a biblioteca de graficos. Verifique a conexao com a internet para carregar o Chart.js via CDN.';
+          el.style.display='grid';
+        });
+        document.querySelectorAll('canvas').forEach(el => el.style.display='none');
+        return;
+      }
+      document.querySelectorAll('.chart-fallback').forEach(el => el.style.display='none');
+      document.querySelectorAll('canvas').forEach(el => el.style.display='block');
+      renderYearChart(rows);
+      renderRegionChart(rows);
+      renderTechChart(rows);
+      renderCultureChart(rows);
+      renderCategoryChart(rows);
+      renderCampaignChart(rows);
+    }
+
+    function renderYearChart(rows) {
+      destroyChart('year');
+      const data = aggregateBy(rows, 'Ano').sort((a,b) => Number(a.label)-Number(b.label));
+      const singleYear = data.length === 1;
+
+      const datasets = singleYear
+        ? [
+            {
+              label:'Faturamento',
+              data:data.map(d=>d.revenue),
+              backgroundColor:'rgba(30,107,67,.78)',
+              borderColor:COLORS[0],
+              borderWidth:1.5,
+              borderRadius:8,
+              maxBarThickness:140
+            },
+            {
+              label:'Lucro',
+              data:data.map(d=>d.profit),
+              backgroundColor:'rgba(49,116,168,.72)',
+              borderColor:COLORS[1],
+              borderWidth:1.5,
+              borderRadius:8,
+              maxBarThickness:140
+            }
+          ]
+        : [
+            {
+              label:'Faturamento',
+              data:data.map(d=>d.revenue),
+              borderColor:COLORS[0],
+              backgroundColor:'rgba(30,107,67,.12)',
+              tension:.28,
+              fill:true,
+              borderWidth:2.2,
+              pointRadius:3,
+              pointHoverRadius:5
+            },
+            {
+              label:'Lucro',
+              data:data.map(d=>d.profit),
+              borderColor:COLORS[1],
+              backgroundColor:'rgba(49,116,168,.08)',
+              tension:.28,
+              fill:false,
+              borderWidth:2.2,
+              pointRadius:3,
+              pointHoverRadius:5
+            }
+          ];
+
+      charts.year = new Chart(document.getElementById('chartYear'), {
+        type: singleYear ? 'bar' : 'line',
+        data:{ labels:data.map(d=>d.label), datasets },
+        options: baseOptions({
+          scales:{
+            x:{
+              grid:{display:false},
+              ticks:{color:'#617067',font:{size:9}}
+            },
+            y:{
+              beginAtZero: singleYear,
+              grid:{color:'#edf2ed'},
+              ticks:{color:'#617067',font:{size:9},callback:compactMillions}
+            }
+          }
+        })
+      });
+    }
+
+    function renderRegionChart(rows) {
+      destroyChart('region');
+      const data = aggregateBy(rows,'Regiao').sort((a,b)=>b.revenue-a.revenue);
+      charts.region = new Chart(document.getElementById('chartRegion'), {
+        type:'bar',
+        data:{ labels:data.map(d=>d.label), datasets:[
+          {label:'Faturamento',data:data.map(d=>d.revenue),backgroundColor:'rgba(30,107,67,.78)',borderRadius:6},
+          {label:'Lucro',data:data.map(d=>d.profit),backgroundColor:'rgba(49,116,168,.72)',borderRadius:6}
+        ]},
+        options:baseOptions({ scales:{ x:{grid:{display:false},ticks:{color:'#617067',font:{size:9}}}, y:{grid:{color:'#edf2ed'},ticks:{color:'#617067',font:{size:9},callback:compactMillions}} } })
+      });
+    }
+
+    function renderTechChart(rows) {
+      destroyChart('tech');
+      const data = aggregateBy(rows,'Tecnologia').sort((a,b)=>b.roi-a.roi);
+      charts.tech = new Chart(document.getElementById('chartTech'), {
+        type:'bar',
+        data:{ labels:data.map(d=>d.label), datasets:[{ label:'Lucro / investimento (x)', data:data.map(d=>d.roi), backgroundColor:data.map((_,i)=>COLORS[i%COLORS.length]), borderRadius:6 }] },
+        options:baseOptions({ indexAxis:'y', plugins:{ legend:{display:false}, tooltip:{backgroundColor:'#0c2d20',callbacks:{label:c=>` ${twoDec.format(c.raw)}x`}} }, scales:{ x:{grid:{color:'#edf2ed'},ticks:{color:'#617067',font:{size:9},callback:v=>`${v}x`}}, y:{grid:{display:false},ticks:{color:'#617067',font:{size:9}}} } })
+      });
+    }
+
+    function renderCultureChart(rows) {
+      destroyChart('culture');
+      const data = aggregateBy(rows,'Cultura').sort((a,b)=>b.productivity-a.productivity);
+      charts.culture = new Chart(document.getElementById('chartCulture'), {
+        data:{ labels:data.map(d=>d.label), datasets:[
+          { type:'bar', label:'Produtividade (t/ha)', data:data.map(d=>d.productivity), backgroundColor:'rgba(30,107,67,.75)', borderRadius:6, yAxisID:'y' },
+          { type:'line', label:'Desperdicio (%)', data:data.map(d=>d.waste), borderColor:COLORS[2], backgroundColor:COLORS[2], tension:.25, pointRadius:3, borderWidth:2, yAxisID:'y1' }
+        ]},
+        options:baseOptions({ scales:{ x:{grid:{display:false},ticks:{color:'#617067',font:{size:9}}}, y:{position:'left',grid:{color:'#edf2ed'},ticks:{color:'#617067',font:{size:9}}}, y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#617067',font:{size:9},callback:v=>`${v}%`}} } })
+      });
+    }
+
+    function renderCategoryChart(rows) {
+      destroyChart('category');
+      const data = aggregateBy(rows,'Categoria_Comercial').sort((a,b)=>b.revenue-a.revenue);
+      charts.category = new Chart(document.getElementById('chartCategory'), {
+        type:'doughnut',
+        data:{ labels:data.map(d=>d.label), datasets:[{ data:data.map(d=>d.revenue), backgroundColor:data.map((_,i)=>COLORS[i%COLORS.length]), borderColor:'#ffffff', borderWidth:3, hoverOffset:5 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'64%', plugins:{ legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle',color:'#526057',font:{size:10}}}, tooltip:{backgroundColor:'#0c2d20',callbacks:{label:c=>` ${c.label}: ${moneyCompact.format(c.raw)}`}} } }
+      });
+    }
+
+    function renderCampaignChart(rows) {
+      destroyChart('campaign');
+      const data = aggregateBy(rows,'Campanha_Marketing').sort((a,b)=>b.conversion-a.conversion);
+      charts.campaign = new Chart(document.getElementById('chartCampaign'), {
+        data:{ labels:data.map(d=>d.label), datasets:[
+          {type:'bar',label:'Conversao media (%)',data:data.map(d=>d.conversion),backgroundColor:'rgba(30,107,67,.76)',borderRadius:6,yAxisID:'y'},
+          {type:'line',label:'Lead score medio',data:data.map(d=>d.leadScore),borderColor:COLORS[1],backgroundColor:COLORS[1],tension:.25,pointRadius:3,borderWidth:2,yAxisID:'y1'}
+        ]},
+        options:baseOptions({ scales:{ x:{grid:{display:false},ticks:{color:'#617067',font:{size:9}}}, y:{position:'left',grid:{color:'#edf2ed'},ticks:{color:'#617067',font:{size:9},callback:v=>`${v}%`}}, y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#617067',font:{size:9}}} } })
+      });
+    }
+
+    // ================================================================
+    // INSIGHTS EXECUTIVOS
+    // ================================================================
+    function updateInsights(rows) {
+      const box = document.getElementById('insights');
+      if (!rows.length) {
+        box.innerHTML = allData.length
+          ? insightHtml('warn','!','Sem dados no recorte','A combinacao atual de filtros nao retornou registros. Remova um ou mais filtros para continuar a analise.')
+          : insightHtml('info','CSV','Aguardando dados','Carregue um arquivo CSV no topo do dashboard para gerar KPIs, graficos, ranking e recomendacoes.');
+        return;
+      }
+
+      const regions = aggregateBy(rows,'Regiao');
+      const techs = aggregateBy(rows,'Tecnologia');
+      const cultures = aggregateBy(rows,'Cultura');
+      const campaigns = aggregateBy(rows,'Campanha_Marketing');
+      const categories = aggregateBy(rows,'Categoria_Comercial');
+
+      const topRegion = maxBy(regions,'profit');
+      const topTech = maxBy(techs,'roi');
+      const topCulture = maxBy(cultures,'margin');
+      const highWaste = maxBy(cultures,'waste');
+      const topCampaign = maxBy(campaigns,'conversion');
+      const topCategory = maxBy(categories,'revenue');
+      const lossRate = pct(rows.filter(r=>Number.isFinite(r.Lucro)&&r.Lucro<0).length,rows.length);
+
+      const items = [];
+      if (topRegion) items.push(insightHtml('','01','Prioridade regional',`${escapeHtml(String(topRegion.label))} lidera o lucro no recorte, com ${moneyCompact.format(topRegion.profit)} e margem media de ${fmtPct(topRegion.margin)}. A regiao merece prioridade em expansao quando capacidade comercial e risco estiverem alinhados.`));
+      if (topTech) items.push(insightHtml('info','02','Tecnologia com maior retorno',`${escapeHtml(String(topTech.label))} apresenta o maior retorno agregado: ${twoDec.format(topTech.roi)}x de lucro para cada R$ 1 investido em tecnologia, com produtividade media de ${twoDec.format(topTech.productivity)} t/ha.`));
+      if (topCulture) items.push(insightHtml('','03','Cultura de maior margem',`${escapeHtml(String(topCulture.label))} registra a maior margem media entre as culturas do recorte (${fmtPct(topCulture.margin)}), com faturamento de ${moneyCompact.format(topCulture.revenue)}.`));
+      if (topCampaign) items.push(insightHtml('info','04','Oportunidade comercial',`${escapeHtml(String(topCampaign.label))} tem a maior conversao media (${fmtPct(topCampaign.conversion)}) e lead score medio de ${oneDec.format(topCampaign.leadScore)}. Compare o custo da campanha antes de escalar investimento.`));
+      if (highWaste && highWaste.waste > 8) items.push(insightHtml('warn','05','Ponto de eficiencia',`${escapeHtml(String(highWaste.label))} concentra o maior desperdicio medio (${fmtPct(highWaste.waste)}). Priorize diagnostico operacional e tecnologias de reducao de perdas nessa cultura.`));
+      if (lossRate >= 15) items.push(insightHtml('risk','!','Alerta de rentabilidade',`${oneDec.format(lossRate)}% das operacoes filtradas apresentam prejuizo. O recorte pede revisao de custos, precificacao e mix de culturas/tecnologias antes de acelerar expansao.`));
+      else if (topCategory) items.push(insightHtml('','05','Mix comercial dominante',`${escapeHtml(String(topCategory.label))} responde pelo maior faturamento do recorte (${moneyCompact.format(topCategory.revenue)}), com conversao media de ${fmtPct(topCategory.conversion)}.`));
+
+      box.innerHTML = items.slice(0,5).join('');
+    }
+
+    function updateQuality(rows) {
+      if (!rows.length) {
+        const hasBase = allData.length > 0;
+        setText('qRows', hasBase ? '0' : '-');
+        setText('qMissingNps','-');
+        setText('qLoss','-');
+        setText('qRisk','-');
+        document.getElementById('riskInsights').innerHTML = hasBase
+          ? insightHtml('warn','!','Sem dados no recorte','Nao ha registros para avaliar qualidade e risco com os filtros atuais.')
+          : insightHtml('info','CSV','Aguardando dados','A qualidade e os riscos da base serao avaliados depois do upload do CSV.');
+        return;
+      }
+      const missingNps = rows.filter(r=>!Number.isFinite(r.Satisfacao_Cliente_NPS)).length;
+      const losses = rows.filter(r=>Number.isFinite(r.Lucro)&&r.Lucro<0).length;
+      const risk = avg(rows,'Risco_Praga_Indice');
+      setText('qRows',pt.format(rows.length));
+      setText('qMissingNps',rows.length?`${oneDec.format(pct(missingNps,rows.length))}%`:'-');
+      setText('qLoss',rows.length?`${oneDec.format(pct(losses,rows.length))}%`:'-');
+      setText('qRisk',Number.isFinite(risk)?oneDec.format(risk):'-');
+
+      const market = aggregateBy(rows,'Indice_Mercado').sort((a,b)=>b.count-a.count)[0];
+      const alerts = avg(rows,'Alertas_Climaticos');
+      const nps = avg(rows,'Satisfacao_Cliente_NPS');
+      const riskBox = document.getElementById('riskInsights');
+      const items=[];
+      if (missingNps) items.push(insightHtml('warn','DQ','Dados incompletos',`${pt.format(missingNps)} registros nao possuem NPS valido. As medias de satisfacao ignoram esses valores ausentes, evitando trata-los como zero.`));
+      if (market) items.push(insightHtml('info','MK','Sinal predominante de mercado',`${escapeHtml(String(market.label))} e o indice de mercado mais frequente no recorte, presente em ${oneDec.format(pct(market.count,rows.length))}% dos registros.`));
+      if (Number.isFinite(alerts)) items.push(insightHtml(alerts>=4?'warn':'','CL','Risco operacional',`Media de ${oneDec.format(alerts)} alertas climaticos por registro e indice medio de praga de ${Number.isFinite(risk)?oneDec.format(risk):'-'}. Cruze estes sinais com cultura e regiao antes de priorizar capacidade.`));
+      if (Number.isFinite(nps) && nps < 30) items.push(insightHtml('risk','CX','Experiencia do cliente',`O NPS medio do recorte esta em ${oneDec.format(nps)}. A expansao comercial deve ser acompanhada por um plano de melhoria de experiencia e suporte ao produtor.`));
+      riskBox.innerHTML = items.slice(0,3).join('') || insightHtml('','OK','Base pronta para analise','Nao foram identificados alertas adicionais de qualidade no recorte atual.');
+    }
+
+    function insightHtml(kind, icon, title, text) {
+      return `<div class="insight ${kind}"><div class="insight-icon">${escapeHtml(icon)}</div><div><strong>${escapeHtml(title)}</strong><span>${text}</span></div></div>`;
+    }
+
+    // ================================================================
+    // RANKING E SCORE ESTRATEGICO
+    // ================================================================
+    function updateRanking(rows) {
+      const body = document.getElementById('rankingBody');
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="13">${allData.length ? 'Nenhum registro para montar o ranking com os filtros atuais.' : 'Carregue um arquivo CSV para gerar o ranking.'}</td></tr>`;
+        return;
+      }
+
+      const groups = [...groupBy(rows, r => `${r.Cultura}|||${r.Tecnologia}|||${r.Regiao}`)].map(([key,items]) => {
+        const [cultura,tecnologia,regiao] = key.split('|||');
+        const investment = sum(items,'Investimento_Tecnologia');
+        const profit = sum(items,'Lucro');
+        return {
+          cultura,tecnologia,regiao,count:items.length,
+          revenue:sum(items,'Faturamento'), profit,
+          margin:avg(items,'Margem_Lucro_Pct'), productivity:avg(items,'Produtividade_Ton_Ha'),
+          waste:avg(items,'Desperdicio_Pct'), conversion:avg(items,'Conversao_Pct'),
+          roi:investment ? profit/investment : 0
+        };
+      }).filter(g=>g.count>=2);
+
+      // O score (0-100) combina dimensoes de valor e eficiencia.
+      // Pesos: margem 25%, produtividade 20%, conversao 20%, baixo desperdicio 15% e ROI tecnologico 20%.
+      const marginRange = range(groups.map(g=>g.margin));
+      const prodRange = range(groups.map(g=>g.productivity));
+      const convRange = range(groups.map(g=>g.conversion));
+      const wasteRange = range(groups.map(g=>g.waste));
+      const roiRange = range(groups.map(g=>g.roi));
+      groups.forEach(g=>{
+        const score = 0.25*norm(g.margin,marginRange) + 0.20*norm(g.productivity,prodRange) + 0.20*norm(g.conversion,convRange) + 0.15*(1-norm(g.waste,wasteRange)) + 0.20*norm(g.roi,roiRange);
+        g.score = Math.max(0,Math.min(100,score*100));
+      });
+
+      groups.sort((a,b)=>b.score-a.score);
+      body.innerHTML = groups.slice(0,15).map((g,i)=>`<tr>
+        <td><span class="rank">${i+1}</span></td>
+        <td>${escapeHtml(g.cultura)}</td><td>${escapeHtml(g.tecnologia)}</td><td>${escapeHtml(g.regiao)}</td>
+        <td>${pt.format(g.count)}</td><td>${moneyCompact.format(g.revenue)}</td>
+        <td class="${g.profit<0?'negative':'positive'}">${moneyCompact.format(g.profit)}</td>
+        <td class="${g.margin<0?'negative':''}">${fmtPct(g.margin)}</td><td>${twoDec.format(g.productivity)} t/ha</td>
+        <td>${fmtPct(g.waste)}</td><td>${fmtPct(g.conversion)}</td><td class="${g.roi<0?'negative':'positive'}">${twoDec.format(g.roi)}x</td>
+        <td class="score">${oneDec.format(g.score)}</td>
+      </tr>`).join('');
+    }
+
+    function range(values) {
+      const v=values.filter(Number.isFinite);
+      return v.length ? [Math.min(...v),Math.max(...v)] : [0,1];
+    }
+    function norm(v,[min,max]) { if (!Number.isFinite(v)) return 0; return max===min ? .5 : (v-min)/(max-min); }
+
+    // ================================================================
+    // UTILITARIOS
+    // ================================================================
+    function maxBy(arr, field) { return arr.filter(x=>Number.isFinite(x[field])).sort((a,b)=>b[field]-a[field])[0] || null; }
+    function fmtPct(v) { return Number.isFinite(v) ? `${oneDec.format(v)}%` : '-'; }
+    function setText(id,text) { document.getElementById(id).textContent = text; }
+    function setSub(id,text,kind='') { const el=document.getElementById(id); el.textContent=text; el.className='kpi-sub'+(kind?' '+kind:''); }
+    function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c])); }
+    function setStatus(message,type='ok') {
+      setText('statusText',message);
+      const dot=document.getElementById('statusDot');
+      dot.className='status-dot'+(type==='warn'?' warn':type==='error'?' error':'');
+    }
+    function setLoading(show,title='Processando base...',message='Convertendo campos e preparando os indicadores.') {
+      document.getElementById('loadingOverlay').classList.toggle('show',show);
+      setText('loadingTitle',title); setText('loadingMessage',message);
+    }
+
+    function initializeEmptyState() {
+      allData = [];
+      filteredData = [];
+      sourceName = null;
+
+      FILTER_IDS.forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="__ALL__">Aguardando arquivo</option>';
+        sel.value = '__ALL__';
+        sel.disabled = true;
+      });
+
+      setText('heroRecords','-');
+      setText('heroPeriod','-');
+      setText('heroStates','-');
+      setText('heroTechs','-');
+      setText('fileName','Nenhum arquivo CSV selecionado');
+      setText('filteredBadge','Aguardando arquivo');
+      setStatus('Aguardando upload do arquivo CSV.','warn');
+
+      ['kRevenue','kProfit','kMargin','kProductivity','kInvestment','kWaste','kSavings','kConversion','kNps']
+        .forEach(id => setText(id,'-'));
+      ['kRevenueSub','kProfitSub','kMarginSub','kInvestmentSub','kWasteSub','kNpsSub']
+        .forEach(id => setSub(id,'-'));
+
+      setText('qRows','-');
+      setText('qMissingNps','-');
+      setText('qLoss','-');
+      setText('qRisk','-');
+
+      document.getElementById('resetBtn').disabled = true;
+      document.getElementById('printBtn').disabled = true;
+      document.getElementById('uploadLabel').textContent = 'Carregar arquivo CSV';
+
+      updateCharts([]);
+      updateInsights([]);
+      updateQuality([]);
+      updateRanking([]);
+    }
+
+    function loadText(text,name) {
+      setLoading(true,'Processando base...','Validando colunas, convertendo campos numericos e atualizando o dashboard.');
+      window.setTimeout(()=>{
+        try {
+          const raw = parseCSV(text);
+          validateColumns(raw);
+          allData = normalizeRows(raw);
+          filteredData = allData.slice();
+          sourceName = name;
+          populateFilters();
+          FILTER_IDS.forEach(id => document.getElementById(id).disabled = false);
+          document.getElementById('resetBtn').disabled = false;
+          document.getElementById('printBtn').disabled = false;
+          document.getElementById('uploadLabel').textContent = 'Trocar arquivo CSV';
+          resetFilters();
+          setText('fileName',`${name} — ${pt.format(allData.length)} registros`);
+          setStatus(`Base carregada com sucesso: ${pt.format(allData.length)} registros.`,'ok');
+        } catch (err) {
+          console.error(err);
+          setStatus(err.message || 'Falha ao processar o CSV.','error');
+          alert('Nao foi possivel carregar o arquivo.\n\n' + (err.message || err));
+        } finally { setLoading(false); }
+      },30);
+    }
+
+    // ================================================================
+    // EVENTOS E INICIALIZACAO
+    // ================================================================
+    document.addEventListener('DOMContentLoaded',()=>{
+      FILTER_IDS.forEach(id=>document.getElementById(id).addEventListener('change',applyFilters));
+      document.getElementById('resetBtn').addEventListener('click',resetFilters);
+      document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+      const csvInput = document.getElementById('csvFile');
+      csvInput.addEventListener('click',ev=>{ ev.target.value=''; });
+      csvInput.addEventListener('change',ev=>{
+        const file=ev.target.files?.[0];
+        if(!file) return;
+        const reader=new FileReader();
+        reader.onload=e=>loadText(String(e.target.result||''),file.name);
+        reader.onerror=()=>setStatus('Falha ao ler o arquivo selecionado.','error');
+        reader.readAsText(file,'UTF-8');
+      });
+
+      initializeEmptyState();
+    });
+  </script>
+</body>
+</html>
